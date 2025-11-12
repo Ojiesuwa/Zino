@@ -4,7 +4,7 @@ import "./Dashboard.css";
 export default function Dashboard() {
   const navigate = useNavigate();
   return (
-    <div className="dashboard">
+    <div className="dashboard fade-right-fast">
       <div className="dashboard__header">
         <div className="top__wrapper">
           <p>Zino</p>
@@ -43,14 +43,14 @@ export default function Dashboard() {
             onClick={() => navigate("/transfer")}
           >
             <p>Make a transfer </p>
-            <i className="fa-solid fa-arrow-trend-up"></i>
+            <i className="fa-light fa-arrow-trend-up"></i>
           </div>
           <div
             className="payment__action__wrapper history__btn"
             onClick={() => navigate("/history")}
           >
             <p>Payment History</p>
-            <i className="fa-solid fa-rectangle-history"></i>
+            <i className="fa-light fa-rectangle-history"></i>
           </div>
         </div>
       </div>

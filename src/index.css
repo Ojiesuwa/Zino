@@ -73,6 +73,11 @@ button {
   color: #fff;
 }
 
+button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 button i {
   color: #fff;
 }
