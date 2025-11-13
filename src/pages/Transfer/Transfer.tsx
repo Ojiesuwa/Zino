@@ -6,7 +6,10 @@ import { Ring } from "ldrs/react";
 import "ldrs/react/Ring.css";
 import SelectBank from "../../components/SelectBank/SelectBank";
 import { toast } from "react-toastify";
-import { performTransaction } from "../../controllers/transaction";
+import {
+  performTransaction,
+  type TransactionDetails,
+} from "../../controllers/transaction";
 
 export interface BankType {
   id: number;
@@ -37,6 +40,8 @@ export default function Transfer() {
   const [resolvedName, setResolvedName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [amount, setAmount] = useState<number>(0);
+  const [processedTransaction, setProcessedTransaction] =
+    useState<TransactionDetails | null>();
 
   const canProceed = resolvedName && selectedBank && amount;
 
@@ -86,14 +91,14 @@ export default function Transfer() {
   };
 
   const handleProcessPayment = async () => {
-    const transactionDetails = await performTransaction(
+    const transactionDetails = (await performTransaction(
       amount,
       selectedBank as any,
       accountNumber,
       resolvedName
-    );
+    )) as TransactionDetails;
 
-    
+    setProcessedTransaction(transactionDetails);
   };
   return (
     <div className="transfer fade-left-fast">
@@ -154,13 +159,22 @@ export default function Transfer() {
               value={amount}
             />
           </div>
-          <button className="pay__btn" disabled={!canProceed}>
+          <button
+            className="pay__btn"
+            disabled={!canProceed}
+            onClick={handleProcessPayment}
+          >
             Proceed to pay <i className="fa-light fa-arrow-right"></i>
           </button>
         </div>
       </div>
       {/* <PinDrawer /> */}
-      {/* <Status /> */}
+      {processedTransaction && (
+        <Status
+          transactionDetails={processedTransaction}
+          onHide={() => setProcessedTransaction(null)}
+        />
+      )}
       {canSelectBank && (
         <SelectBank
           onSelectBank={handleSelectBank}

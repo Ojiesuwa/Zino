@@ -1,11 +1,23 @@
 import type { BankType } from "../pages/Transfer/Transfer";
 
+export type TransactionDetails = {
+  senderAccountNumber: string;
+  senderBank: string;
+  receiverAccountNumber: string;
+  receiverBankName: string;
+  receiverAccountName: string;
+  amountTransferred: number;
+  time: string; // timestamp from Date.now()
+  transactionReference: string;
+  barCodeBase64?: string;
+};
+
 export const getPreviousTransaction = () => {
   const localRead = localStorage.getItem("trtrtr");
   return localRead ? JSON.parse(localRead) : null;
 };
 
-export const addNewTransaction = (transaction: any) => {
+export const addNewTransaction = (transaction: TransactionDetails) => {
   const prev = getPreviousTransaction() || [];
   prev.push(transaction);
   localStorage.setItem("trtrtr", JSON.stringify(prev));
@@ -18,18 +30,41 @@ export const performTransaction = async (
   recepientAccountNumber: string,
   recepientName: string
 ) => {
-  let transactionDetails = {
+  const randomId = generateRandomString(22);
+  const barCodeRes = await fetch("http://10.10.9.24:8008//fintech/generation", {
+    method: "POST",
+    body: JSON.stringify({
+      api_key: "sgnt-fak-Aw0gBZsHmuaAsYzk0kSrvCliomj8n3YICHQRGn1RANAV5Z6W",
+      sender_name: "Oluwarotimi Temidire",
+      sender_bank: "Zino limited liabaility",
+      receiver_account: recepientAccountNumber,
+      receiver_bank: recepientBank,
+      receiver_name: recepientName,
+      amount: amount,
+      time: new Date(Date.now()).toISOString(),
+      transaction_reference: randomId,
+      format: "png",
+    }),
+  });
+
+  const binaryFile = barCodeRes.bytes();
+  console.log(binaryFile);
+
+  let transactionDetails: TransactionDetails = {
     senderAccountNumber: "10004320952",
     senderBank: "Zino limited liabaility",
     receiverAccountNumber: recepientAccountNumber,
     receiverBankName: recepientBank.name,
     receiverAccountName: recepientName,
     amountTransferred: amount,
-    time: Date.now(),
-    transactionReference: generateRandomString(22),
+    time: new Date(Date.now()).toISOString(),
+    transactionReference: randomId,
   };
-  await sleep(100);
+  console.log(transactionDetails);
+
   addNewTransaction(transactionDetails);
+  console.log("Im done");
+
   return transactionDetails;
 };
 

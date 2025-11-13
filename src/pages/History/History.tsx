@@ -1,8 +1,26 @@
 import { useNavigate } from "react-router-dom";
 import "./History.css";
+import { useEffect, useState } from "react";
+import {
+  getPreviousTransaction,
+  type TransactionDetails,
+} from "../../controllers/transaction";
+import Status, { formatNaira } from "../../components/Status/Status";
 
 export default function History() {
   const navigate = useNavigate();
+  const [history, setHistory] = useState<TransactionDetails[]>([]);
+
+  const [preview, setPreview] = useState<TransactionDetails | null>();
+
+  useEffect(() => {
+    const tr = getPreviousTransaction() as TransactionDetails[];
+
+    if (!tr) return;
+    tr.reverse();
+    setHistory(tr);
+  }, []);
+
   return (
     <div className="history fade-left-fast">
       {" "}
@@ -11,105 +29,30 @@ export default function History() {
         <p>History</p>
       </div>
       <div className="history__main">
-        <div className="history__card">
-          <div className="icon__wrapper">
-            <i className="fa-solid fa-arrow-down-arrow-up"></i>
-          </div>
-          <div className="transaction__name">
-            <div className="name__wrapper">
-              <p className="name">Oluwarotimi Temidire</p>
-              <p className="status">Successful</p>
+        {history.map((data, index) => (
+          <div
+            className="history__card"
+            key={index}
+            onClick={() => setPreview(data)}
+          >
+            <div className="icon__wrapper">
+              <i className="fa-solid fa-arrow-down-arrow-up"></i>
             </div>
-            <div className="amount__wrapper">
-              <p>₦5, 000</p>
-            </div>
-          </div>
-        </div>
-        <div className="history__card">
-          <div className="icon__wrapper">
-            <i className="fa-solid fa-arrow-down-arrow-up"></i>
-          </div>
-          <div className="transaction__name">
-            <div className="name__wrapper">
-              <p className="name">Oluwarotimi Temidire</p>
-              <p className="status">Successful</p>
-            </div>
-            <div className="amount__wrapper">
-              <p>₦5, 000</p>
+            <div className="transaction__name">
+              <div className="name__wrapper">
+                <p className="name">{data.receiverAccountName}</p>
+                <p className="rec__status">Successful</p>
+              </div>
+              <div className="amount__wrapper">
+                <p>{formatNaira(data.amountTransferred)}</p>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="history__card">
-          <div className="icon__wrapper">
-            <i className="fa-solid fa-arrow-down-arrow-up"></i>
-          </div>
-          <div className="transaction__name">
-            <div className="name__wrapper">
-              <p className="name">Oluwarotimi Temidire</p>
-              <p className="status">Successful</p>
-            </div>
-            <div className="amount__wrapper">
-              <p>₦5, 000</p>
-            </div>
-          </div>
-        </div>
-        <div className="history__card">
-          <div className="icon__wrapper">
-            <i className="fa-solid fa-arrow-down-arrow-up"></i>
-          </div>
-          <div className="transaction__name">
-            <div className="name__wrapper">
-              <p className="name">Oluwarotimi Temidire</p>
-              <p className="status">Successful</p>
-            </div>
-            <div className="amount__wrapper">
-              <p>₦5, 000</p>
-            </div>
-          </div>
-        </div>
-        <div className="history__card">
-          <div className="icon__wrapper">
-            <i className="fa-solid fa-arrow-down-arrow-up"></i>
-          </div>
-          <div className="transaction__name">
-            <div className="name__wrapper">
-              <p className="name">Oluwarotimi Temidire</p>
-              <p className="status">Successful</p>
-            </div>
-            <div className="amount__wrapper">
-              <p>₦5, 000</p>
-            </div>
-          </div>
-        </div>
-        <div className="history__card">
-          <div className="icon__wrapper">
-            <i className="fa-solid fa-arrow-down-arrow-up"></i>
-          </div>
-          <div className="transaction__name">
-            <div className="name__wrapper">
-              <p className="name">Oluwarotimi Temidire</p>
-              <p className="status">Successful</p>
-            </div>
-            <div className="amount__wrapper">
-              <p>₦5, 000</p>
-            </div>
-          </div>
-        </div>
-        <div className="history__card">
-          <div className="icon__wrapper">
-            <i className="fa-solid fa-arrow-down-arrow-up"></i>
-          </div>
-          <div className="transaction__name">
-            <div className="name__wrapper">
-              <p className="name">Oluwarotimi Temidire</p>
-              <p className="status">Successful</p>
-            </div>
-            <div className="amount__wrapper">
-              <p>₦5, 000</p>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
+      {preview && (
+        <Status transactionDetails={preview} onHide={() => setPreview(null)} />
+      )}
     </div>
   );
 }
